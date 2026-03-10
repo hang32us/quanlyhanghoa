@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus ERP - Hệ thống quản lý chuyên nghiệp</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i data-lucide="zap"></i>
+                <span>NEXUS ERP</span>
+            </div>
+
+            <h3 id="sidebar_mainMenu">QUẢN LÝ CHÍNH</h3>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard">
+                    <i data-lucide="home"></i>
+                    <span id="sidebar_dashboard">Bảng điều khiển</span>
+                </li>
+                <li class="nav-item" data-page="products">
+                    <i data-lucide="package"></i>
+                    <span id="sidebar_products">Kho sản phẩm</span>
+                </li>
+                <li class="nav-item" data-page="orders">
+                    <i data-lucide="shopping-cart"></i>
+                    <span id="sidebar_orders">Đơn hàng</span>
+                </li>
+                <li class="nav-item" data-page="customers">
+                    <i data-lucide="users"></i>
+                    <span id="sidebar_customers">Khách hàng</span>
+                </li>
+            </ul>
+
+            <h3 id="sidebar_operationMenu" style="margin-top: 24px">VẬN HÀNH</h3>
+            <ul class="nav-menu">
+                <li class="nav-item" data-page="samples">
+                    <i data-lucide="gift"></i>
+                    <span id="sidebar_samples">Hàng mẫu</span>
+                </li>
+                <li class="nav-item" data-page="cashflow">
+                    <i data-lucide="dollar-sign"></i>
+                    <span id="sidebar_cashflow">Dòng tiền</span>
+                </li>
+            </ul>
+
+            <h3 id="sidebar_reportMenu" style="margin-top: 24px">BÁO CÁO</h3>
+            <ul class="nav-menu">
+                <li class="nav-item" data-page="analytics">
+                    <i data-lucide="bar-chart-3"></i>
+                    <span id="sidebar_analytics">Phân tích</span>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <!-- HEADER -->
+            <div class="header">
+                <div class="header-left">
+                    <h1 id="pageTitle">Tổng quan hệ thống</h1>
+                    <p style="color: var(--text-muted); font-size: 14px" id="currentDate">Đang tải...</p>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="searchBox" placeholder="Tìm kiếm...">
+                    </div>
+                    <button class="btn btn-primary" id="refreshBtn">
+                        <i data-lucide="refresh-cw"></i>
+                        <span id="header_refresh">Cập nhật</span>
+                    </button>
+                    <select id="languageSwitcher" style="margin-left:16px; font-size:14px;">
+                        <option value="vi">Tiếng Việt</option>
+                        <option value="zh">中文 (Tiếng Trung)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- DASHBOARD SECTION -->
+            <section id="dashboard" class="page-section" style="display: block">
+                <div class="stats-grid">
+                    <!-- ... không cần Việt hóa vì có từ app.js ... -->
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px; margin-top: 24px">
+                    <div class="table-container">
+                        <h3 id="dashboard_recentOrdersTitle" style="padding: 20px; font-weight: 700">Đơn hàng gần đây
+                        </h3>
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th id="dashboard_orderID">Mã đơn</th>
+                                    <th id="dashboard_customer">Khách hàng</th>
+                                    <th id="dashboard_orderDate">Ngày đặt</th>
+                                    <th id="dashboard_total">Tổng tiền</th>
+                                    <th id="dashboard_status">Trạng thái</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentOrdersTableBody">
+                                <tr>
+                                    <td colspan="5" style="text-align:center; padding:40px" id="dashboard_loading">Đang
+                                        tải...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div
+                        style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm)">
+                        <h3 id="dashboard_trendTitle" style="font-weight: 700; margin-bottom: 16px">Xu hướng doanh thu
+                        </h3>
+                        <canvas id="dashboardRevenueChart" height="200"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PRODUCTS SECTION -->
+            <section id="products" class="page-section">
+                <div class="page-header">
+                    <h2 id="products_title">Danh sách sản phẩm</h2>
+                    <button class="btn btn-primary" id="addProductBtn">
+                        <i data-lucide="plus"></i>
+                        <span id="products_addBtnText">Thêm sản phẩm</span>
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th id="products_SKU">SKU</th>
+                                <th id="products_name">Tên sản phẩm</th>
+                                <th id="products_category">Danh mục</th>
+                                <th id="products_importPrice">Giá nhập</th>
+                                <th id="products_price">Giá bán</th>
+                                <th id="products_stock">Tồn kho</th>
+                                <th id="products_sampleStock">Tồn mẫu</th>
+                                <th id="products_status">Trạng thái</th>
+                                <th id="products_action">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productsTableBody">
+                            <tr>
+                                <td colspan="8" style="text-align:center; padding:40px" id="products_loading">Đang
+                                    tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ORDERS SECTION -->
+            <section id="orders" class="page-section">
+                <div class="page-header">
+                    <h2 id="orders_title">Quản lý đơn hàng</h2>
+                    <button class="btn btn-primary" id="addOrderBtn">
+                        <i data-lucide="plus-circle"></i>
+                        <span id="orders_addBtnText">Tạo đơn hàng</span>
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th id="orders_orderID">Mã đơn</th>
+                                <th id="orders_date">Ngày</th>
+                                <th id="orders_customer">Khách hàng</th>
+                                <th id="orders_sku">SKU</th>
+                                <th id="orders_total">Tổng tiền</th>
+                                <th id="orders_paymentMethod">Thanh toán</th>
+                                <th id="orders_status">Trạng thái</th>
+                                <th id="orders_detail">Chi tiết</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody">
+                            <tr>
+                                <td colspan="7" style="text-align:center; padding:40px" id="orders_loading">Đang tải...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- CUSTOMERS SECTION -->
+            <section id="customers" class="page-section">
+                <div class="page-header">
+                    <h2 id="customers_title">Danh sách khách hàng</h2>
+                    <button class="btn btn-primary" id="addCustomerBtn">
+                        <i data-lucide="user-plus"></i>
+                        <span id="customers_addBtnText">Thêm khách hàng</span>
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th id="customers_id">ID</th>
+                                <th id="customers_name">Họ tên</th>
+                                <th id="customers_phone">SĐT</th>
+                                <th id="customers_address">Địa chỉ</th>
+                                <th id="customers_group">Nhóm</th>
+                                <th id="customers_totalSpent">Tổng chi tiêu</th>
+                                <th id="customers_debt">Công nợ</th>
+                                <th id="customers_status">Trạng thái</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody">
+                            <tr>
+                                <td colspan="8" style="text-align:center; padding:40px" id="customers_loading">Đang
+                                    tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- SAMPLES SECTION -->
+            <section id="samples" class="page-section">
+                <div class="page-header">
+                    <h2 id="samples_title">Quản lý hàng mẫu</h2>
+                    <button class="btn btn-primary" id="addSampleBtn">
+                        <i data-lucide="gift"></i>
+                        <span id="samples_addBtnText">Gửi hàng mẫu</span>
+                    </button>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+                    <div
+                        style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border-left: 4px solid var(--primary);">
+                        <h3 id="samples_totalReceived"
+                            style="color: var(--text-muted); font-size: 14px; margin-bottom: 8px">Tổng mẫu đã nhận</h3>
+                        <h2 style="font-size: 28px; font-weight: 800; color: var(--primary)" id="countReceivedSamples">0
+                        </h2>
+                    </div>
+                    <div
+                        style="background: white; padding: 24px; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); border-left: 4px solid var(--success);">
+                        <h3 id="samples_totalSent"
+                            style="color: var(--text-muted); font-size: 14px; margin-bottom: 8px">Tổng mẫu đã gửi</h3>
+                        <h2 style="font-size: 28px; font-weight: 800; color: var(--success)" id="countSentSamples">0
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th id="samples_date">Ngày gửi</th>
+                                <th id="samples_type">Loại</th>
+                                <th id="samples_customer">Khách hàng</th>
+                                <th id="samples_SKU">SKU</th>
+                                <th id="samples_productName">Tên sản phẩm</th>
+                                <th id="samples_quantity">Số lượng</th>
+                                <th id="samples_status">Trạng thái</th>
+                                <th id="samples_note">Ghi chú</th>
+                            </tr>
+                        </thead>
+                        <tbody id="samplesTableBody">
+                            <tr>
+                                <td colspan="8" style="text-align:center; padding:40px" id="samples_loading">Đang tải...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- CASH FLOW SECTION -->
+            <section id="cashflow" class="page-section">
+                <div class="page-header">
+                    <h2 id="cashflow_title">Quản lý dòng tiền</h2>
+                </div>
+
+                <div
+                    style="background: white; padding: 32px; border-radius: var(--radius-lg); margin-bottom: 24px; box-shadow: var(--shadow-sm)">
+                    <h3 id="cashflow_currentBalanceHeader"
+                        style="color: var(--text-muted); font-size: 14px; margin-bottom: 8px">SỐ DƯ HIỆN TẠI</h3>
+                    <h2 style="font-size: 36px; font-weight: 800; color: var(--success)" id="currentBalance">0đ</h2>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th id="cashflow_date">Ngày</th>
+                                <th id="cashflow_type">Loại</th>
+                                <th id="cashflow_category">Hạng mục</th>
+                                <th id="cashflow_amount">Số tiền</th>
+                                <th id="cashflow_account">Tài khoản</th>
+                                <th id="cashflow_description">Mô tả</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cashflowTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:40px" id="cashflow_loading">Đang
+                                    tải...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- ANALYTICS SECTION -->
+            <section id="analytics" class="page-section">
+                <div class="page-header">
+                    <h2 id="analytics_title">Báo cáo & Phân tích</h2>
+                </div>
+                <p id="analytics_developing" style="text-align: center; padding: 60px; color: var(--text-muted)">Chức
+                    năng đang phát triển</p>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <!-- Add Product Modal -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="productModal_title">Thêm sản phẩm mới</h3>
+                <button class="modal-close" onclick="closeModal('productModal')">&times;</button>
+            </div>
+            <form id="productForm">
+                <div class="form-group">
+                    <label id="productModal_nameLabel">Tên sản phẩm *</label>
+                    <input type="text" id="productName" required>
+                </div>
+                <div class="form-group">
+                    <label id="productModal_SKULabel">SKU *</label>
+                    <input type="text" id="productSKU" required>
+                </div>
+                <div class="form-group">
+                    <label id="productModal_importPriceLabel">Giá nhập *</label>
+                    <input type="number" id="productImportPrice" required>
+                </div>
+                <div class="form-group">
+                    <label id="productModal_priceLabel">Giá bán *</label>
+                    <input type="number" id="productSalePrice" required>
+                </div>
+                <div class="form-group">
+                    <label id="productModal_statusLabel">Trạng thái</label>
+                    <select id="productStatus">
+                        <option id="productModal_statusOption1" value="Đang bán | 在售">Đang bán</option>
+                        <option id="productModal_statusOption2" value="Ngừng bán | 停售">Ngừng bán</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="productModal_sampleStockLabel">Tồn kho mẫu ban đầu *</label>
+                    <input type="number" id="productSampleStock" value="0" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('productModal')"
+                        id="productModal_cancelBtn">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="productModal_submitBtn">Thêm sản phẩm</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Sample Modal -->
+    <div id="sampleModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="sampleModal_title">Gửi hàng mẫu</h3>
+                <button class="modal-close" onclick="closeModal('sampleModal')">&times;</button>
+            </div>
+            <form id="sampleForm">
+                <div class="form-group">
+                    <label id="sampleModal_typeLabel">Loại giao dịch *</label>
+                    <select id="sampleType" required onchange="toggleSamplePartner()">
+                        <option id="sampleModal_typeOption1" value="Gửi đi | 寄出">Ghi nhận gửi cho khách</option>
+                        <option id="sampleModal_typeOption2" value="Nhận về | 收入">Ghi nhận nhận từ xưởng</option>
+                    </select>
+                </div>
+                <div class="form-group" id="sampleCustomerGroup">
+                    <label id="sampleModal_customerLabel">Khách hàng *</label>
+                    <select id="sampleCustomer">
+                        <option id="sampleModal_loadingCustomer">Đang tải...</option>
+                    </select>
+                </div>
+                <div class="form-group" id="sampleSupplierGroup" style="display:none;">
+                    <label id="sampleModal_supplierLabel">Nhà cung cấp / Xưởng</label>
+                    <input type="text" id="sampleSupplier" placeholder="...">
+                </div>
+                <div class="form-group">
+                    <label id="sampleModal_productLabel">Sản phẩm *</label>
+                    <select id="sampleSKU" required>
+                        <option id="sampleModal_loadingProduct">Đang tải...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="sampleModal_quantityLabel">Số lượng *</label>
+                    <input type="number" id="sampleQuantity" value="1" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label id="sampleModal_statusLabel">Trạng thái</label>
+                    <select id="sampleStatus">
+                        <option id="sampleModal_statusOption1" value="Đang giao | 配送中">Đang giao</option>
+                        <option id="sampleModal_statusOption2" value="Đã nhận | 已签收">Đã nhận</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="sampleModal_noteLabel">Ghi chú</label>
+                    <textarea id="sampleNote" rows="3"></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('sampleModal')"
+                        id="sampleModal_cancelBtn">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="sampleModal_submitBtn">Gửi hàng mẫu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Customer Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="customerModal_title">Thêm khách hàng mới</h3>
+                <button class="modal-close" onclick="closeModal('customerModal')">&times;</button>
+            </div>
+            <form id="customerForm">
+                <div class="form-group">
+                    <label id="customerModal_nameLabel">Họ tên *</label>
+                    <input type="text" id="customerName" required>
+                </div>
+                <div class="form-group">
+                    <label id="customerModal_phoneLabel">Số điện thoại *</label>
+                    <input type="tel" id="customerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label id="customerModal_addressLabel">Địa chỉ</label>
+                    <input type="text" id="customerAddress">
+                </div>
+                <div class="form-group">
+                    <label id="customerModal_groupLabel">Nhóm khách hàng</label>
+                    <select id="customerGroup">
+                        <option id="customerModal_groupOption1" value="Khách lẻ">Khách lẻ</option>
+                        <option id="customerModal_groupOption2" value="Khách sỉ">Khách sỉ</option>
+                        <option id="customerModal_groupOption3" value="VIP">VIP</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="customerModal_statusLabel">Trạng thái</label>
+                    <select id="customerStatus">
+                        <option id="customerModal_statusOption1" value="Chưa liên hệ">Chưa liên hệ</option>
+                        <option id="customerModal_statusOption2" value="Đợi báo giá">Đợi báo giá</option>
+                        <option id="customerModal_statusOption3" value="Đã báo giá">Đã báo giá</option>
+                        <option id="customerModal_statusOption4" value="Đang chốt">Đang chốt</option>
+                        <option id="customerModal_statusOption5" value="Thành công">Thành công</option>
+                        <option id="customerModal_statusOption6" value="Thất bại">Thất bại</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('customerModal')"
+                        id="customerModal_cancelBtn">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="customerModal_submitBtn">Thêm khách hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Add Order Modal -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="orderModal_title">Tạo đơn hàng mới</h3>
+                <button class="modal-close" onclick="closeModal('orderModal')">&times;</button>
+            </div>
+            <form id="orderForm">
+                <div class="form-group">
+                    <label id="orderModal_customerLabel">Khách hàng *</label>
+                    <select id="orderCustomer" required>
+                        <option value="">Đang tải...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="orderModal_productLabel">Sản phẩm *</label>
+                    <select id="orderSKU" required>
+                        <option value="">Đang tải...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label id="orderModal_totalLabel">Tổng tiền (đ)</label>
+                    <input type="number" id="orderTotal" required>
+                </div>
+                <div class="form-group">
+                    <label id="orderModal_paymentLabel">Thanh toán</label>
+                    <select id="orderPayment">
+                        <option value="Tiền mặt">Tiền mặt</option>
+                        <option value="Chuyển khoản">Chuyển khoản</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('orderModal')"
+                        id="orderModal_cancelBtn">Hủy</button>
+                    <button type="submit" class="btn btn-primary" id="orderModal_submitBtn">Tạo đơn hàng</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <script>
+        function toggleSamplePartner() {
+            const type = document.getElementById('sampleType').value;
+            if (type.includes('Gửi đi') || type.includes('寄出')) {
+                document.getElementById('sampleCustomerGroup').style.display = 'block';
+                document.getElementById('sampleSupplierGroup').style.display = 'none';
+            } else {
+                document.getElementById('sampleCustomerGroup').style.display = 'none';
+                document.getElementById('sampleSupplierGroup').style.display = 'block';
+            }
+        }
+    </script>
+    <script src="api.js"></script>
+    <script src="app.js"></script>
+</body>
+
+</html>
